@@ -1,0 +1,18 @@
+{
+  "name": "forge-conharvester",
+  "version": "2.2.0",
+  "private": true,
+  "dependencies": {
+    "@forge/api": "^8.6.1",
+    "@forge/bridge": "^7.5.1",
+    "@forge/kvs": "^2.1.5",
+    "@forge/react": "^12.6.2",
+    "@forge/resolver": "^2.0.2",
+    "@squad/core": "2.2.0",
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.0",
+    "typescript": "5.6.3"
+  }
+}

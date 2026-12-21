@@ -1,0 +1,105 @@
+app:
+  id: ari:cloud:ecosystem::app/cb0ceb63-c70d-4ed0-b551-95f927aa2e69
+  runtime:
+    name: nodejs22.x
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+
+modules:
+  jira:issuePanel:
+    - key: conharvester-standalone-panel
+      resource: issue-panel-ui
+      resolver:
+        function: ui-resolver
+      render: native
+      title: ConHarvester — Pre-Scrubbed Spec & ADF Judge
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  jira:adminPage:
+    - key: conharvester-admin-pairing
+      resource: admin-pairing-ui
+      resolver:
+        function: admin-resolver
+      render: native
+      title: ConHarvester — Capture Pairing & Health
+
+  rovo:agent:
+    - key: conharvester-spec-judge-agent
+      name: ConHarvester Spec & Risk Judge
+      description: >
+        Scrubs secrets and PII from pasted engineering notes prior to LLM
+        egress, runs parallel synthesis and Red-Team risk review, and creates
+        ADF-validated Jira issues.
+      prompt: >
+        When a user provides raw engineering notes, incident logs, or
+        specification text, invoke the harvest-create-jira-issue action to scrub
+        sensitive tokens, synthesize acceptance criteria, surface Red-Team
+        ambiguity risks, and create a Jira v3 ADF issue.
+      conversationStarters:
+        - Scrub these incident logs and draft a verified Jira Bug
+        - Audit this technical note for missing edge cases and create a Story
+      actions:
+        - harvest-create-jira-issue
+
+  action:
+    - key: harvest-create-jira-issue
+      name: Scrub & Create Verified Jira ADF Issue
+      function: rovo-action-handler
+      actionVerb: CREATE
+      description: Runs deterministic pre-network secret scrubbing, parallel Groq
+        synthesis/critique, and user-attributed Jira issue creation.
+      inputs:
+        rawText:
+          title: Raw Engineering Notes or Logs
+          type: string
+          required: true
+          description: Unstructured engineering notes, stack traces, or meeting context.
+        title:
+          title: Draft Issue Title
+          type: string
+          required: false
+          description: Short summary headline for the Jira issue.
+        projectKey:
+          title: Target Jira Project Key
+          type: string
+          required: true
+          description: Jira project key (for example, KAN or PROJ).
+        issueType:
+          title: Jira Issue Type
+          type: string
+          required: false
+          description: Task, Bug, or Story (defaults to Task).
+
+  webtrigger:
+    - key: signed-capture-webtrigger
+      function: signed-capture-handler
+      urlFormat: v2
+
+  function:
+    - key: ui-resolver
+      handler: index.uiResolver
+    - key: admin-resolver
+      handler: index.adminResolver
+    - key: rovo-action-handler
+      handler: index.rovoActionHandler
+    - key: signed-capture-handler
+      handler: index.signedCaptureHandler
+
+resources:
+  - key: issue-panel-ui
+    path: src/frontend/index.tsx
+  - key: admin-pairing-ui
+    path: src/frontend/admin.tsx
+
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - write:jira-work
+  external:
+    fetch:
+      backend:
+        - address: https://api.groq.com

@@ -1,0 +1,34 @@
+{
+  "name": "conharvester-monorepo",
+  "version": "2.2.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:core": "esbuild packages/core/src/index.ts --bundle --platform=neutral --format=esm --external:zod --outfile=packages/core/dist/index.js && esbuild packages/core/src/index.ts --bundle --platform=node --format=cjs --external:zod --outfile=packages/core/dist/index.cjs && tsc -p packages/core/tsconfig.build.json",
+    "lint:core": "eslint packages/core/src",
+    "check:browser-bundle": "esbuild packages/core/src/scrubber.ts packages/core/src/hmacAuth.ts --bundle --platform=browser --format=esm --outdir=/tmp/conharvester-bundle-check",
+    "typecheck": "tsc --noEmit -p packages/core/tsconfig.json",
+    "test": "vitest run",
+    "test:fuzz": "FC_RANDOM_SEED=random vitest run",
+    "ci:verify": "npm run build:core && npm run lint:core && npm run check:browser-bundle && npm run typecheck && npm test && npm run test:fuzz"
+  },
+  "dependencies": {
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.15.0",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.9.0",
+    "esbuild": "^0.24.0",
+    "eslint": "^9.15.0",
+    "fast-check": "^3.22.0",
+    "js-yaml": "^4.1.0",
+    "typescript": "5.6.3",
+    "typescript-eslint": "^8.15.0",
+    "vitest": "^2.1.5"
+  }
+}
